@@ -1,25 +1,27 @@
 # NOME DO EXECUTÁVEL
 NAME = cub3d.exe
 
-# COMPILADOR E FLAGS
+# COMPILADOR
 CC = gcc
-CFLAGS = -Wall -Wextra -I./include
-LDFLAGS = -lSDL3 -lm
+
+# SDL3 via pkg-config (obrigatório)
+CFLAGS = -Wall -Wextra -I./include $(shell pkg-config --cflags sdl3)
+LDFLAGS = $(shell pkg-config --libs sdl3)
 
 # PASTAS
 SRC_DIR = src
 OBJ_DIR = obj
 
 # ARQUIVOS FONTE E OBJETOS
-SRC = $(SRC_DIR)/main.c $(SRC_DIR)/engine.c $(SRC_DIR)/player.c $(SRC_DIR)/map.c
-OBJ = $(SRC:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+SRC = main.c engine.c player.c map.c
+OBJ = $(SRC:%.c=$(OBJ_DIR)/%.o)
 
 # REGRA PRINCIPAL
 all: $(OBJ_DIR) $(NAME)
 
-# CRIA A PASTA DE OBJETOS SE NÃO EXISTIR
+# CRIA A PASTA DE OBJETOS
 $(OBJ_DIR):
-	@if not exist $(OBJ_DIR) mkdir $(OBJ_DIR)
+	mkdir -p $(OBJ_DIR)
 
 # LINKAGEM FINAL
 $(NAME): $(OBJ)
@@ -31,8 +33,7 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 
 # LIMPEZA
 clean:
-	@if exist $(OBJ_DIR) rmdir /s /q $(OBJ_DIR)
-	@if exist $(NAME) del /f $(NAME)
+	rm -rf $(OBJ_DIR) $(NAME)
 
 re: clean all
 
